@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wielermanager 2026 — Voorjaarsklassiekers</title>
+<style>
+:root{--bg:#0a0c10;--card:#13161f;--card2:#1a1e2a;--hover:#1f2436;--accent:#f5c518;--blue:#3b82f6;--green:#22c55e;--red:#ef4444;--orange:#f97316;--purple:#a78bfa;--text:#e2e8f0;--muted:#8892a8;--dim:#5a6478;--border:#252a3a;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+.app{max-width:1440px;margin:0 auto;padding:12px}
+header{text-align:center;padding:20px 0 12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+header h1{font-size:26px;color:var(--accent);letter-spacing:-1px}
+header p{color:var(--muted);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:3px;margin-bottom:16px;background:var(--card);border-radius:var(--radius);padding:3px;overflow-x:auto}
+.tab{flex:1;padding:9px 6px;text-align:center;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);border:none;background:none;white-space:nowrap;transition:all .2s}
+.tab.active{background:var(--accent);color:#000}
+.tab:hover:not(.active){color:var(--text);background:var(--hover)}
+.panel{display:none}.panel.active{display:block}
+/* Budget */
+.budget-bar{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.budget-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.budget-row h3{font-size:13px;color:var(--muted)}
+.budget-amount{font-size:20px;font-weight:700}
+.btrack{height:6px;background:#252a3a;border-radius:3px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;transition:width .3s}
+.bstats{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.bstats b{color:var(--text)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:3px}
+/* Race Timeline */
+.timeline{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:14px}
+.timeline::-webkit-scrollbar{height:4px}
+.timeline::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tcard{min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.tcard:hover,.tcard.active{border-color:var(--blue);background:var(--hover)}
+.tcard.done{opacity:.5}
+.tcard .tdate{font-size:10px;color:var(--muted)}
+.tcard .tname{font-size:11px;font-weight:700;margin-top:2px}
+.tcard .ttype{font-size:9px;padding:1px 6px;border-radius:8px;display:inline-block;margin-top:3px;font-weight:700}
+.ttype-monument{background:#92400e;color:var(--accent)}
+.ttype-worldtour{background:#1e3a5f;color:#60a5fa}
+.ttype-other{background:#2d3348;color:#94a3b8}
+/* Weather */
+.weather-box{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.weather-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.weather-header h2{font-size:18px}
+.weather-icon{font-size:32px}
+.weather-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wstat{background:var(--card2);border-radius:8px;padding:10px;text-align:center}
+.wstat .wlabel{font-size:10px;color:var(--muted);margin-bottom:2px}
+.wstat .wval{font-size:18px;font-weight:700}
+.wstat .wunit{font-size:11px;color:var(--muted)}
+.weather-impact{margin-top:12px;padding:12px;background:var(--card2);border-radius:8px;border-left:3px solid var(--orange)}
+.weather-impact h4{font-size:13px;color:var(--orange);margin-bottom:4px}
+.weather-impact p{font-size:12px;color:var(--muted)}
+/* Lineup */
+.lineup-section{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.lineup-section h3{font-size:15px;margin-bottom:10px}
+.lineup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.lcard{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.lcard.starter{border-color:var(--green);background:#22c55e08}
+.lcard.reserve{opacity:.55}
+.lcard.captain{border-color:var(--accent);background:#f5c51810}
+.lcard-left{display:flex;align-items:center;gap:8px}
+.lcard-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.lcard-rank.starter-rank{background:var(--green);color:#000}
+.lcard-rank.reserve-rank{background:var(--border);color:var(--muted)}
+.lcard-rank.captain-rank{background:var(--accent);color:#000;font-size:12px}
+.lcard-info .lname{font-size:13px;font-weight:600}
+.lcard-info .lteam{font-size:10px;color:var(--muted)}
+.lcard-right{text-align:right}
+.lcard-right .lpts{font-size:14px;font-weight:700;color:var(--accent)}
+.lcard-right .lpos{font-size:10px;color:var(--muted)}
+.tag{font-size:9px;padding:1px 6px;border-radius:8px;font-weight:600;display:inline-block}
+.tag-cobbles{background:#78350f;color:#fbbf24}
+.tag-puncheur{background:#1e3a5f;color:#60a5fa}
+.tag-sprinter{background:#14532d;color:#4ade80}
+.tag-climber{background:#4a1d96;color:#c084fc}
+.tag-all-rounder{background:#7f1d1d;color:#fca5a5}
+/* Prognosis */
+.prognosis{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.prognosis h3{font-size:15px;margin-bottom:8px}
+.prog-table{width:100%;border-collapse:collapse;font-size:12px}
+.prog-table th{text-align:left;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px}
+.prog-table td{padding:6px 8px;border-bottom:1px solid var(--border)}
+.prog-table tr:hover{background:var(--hover)}
+.prog-pos{color:var(--accent);font-weight:700;width:30px}
+.prog-pts{color:var(--green);font-weight:700}
+.prog-captain{color:var(--accent);font-size:10px;font-weight:700}
+/* Transfer */
+.transfer-panel{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.transfer-panel h3{font-size:15px;margin-bottom:8px}
+.transfer-advice{background:var(--card2);border-radius:8px;padding:12px;margin-bottom:10px;border-left:3px solid var(--blue)}
+.transfer-advice .twhen{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:2px}
+.transfer-advice .twhat{font-size:13px}
+.transfer-advice .twhy{font-size:11px;color:var(--muted);margin-top:4px}
+/* Rider selection */
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.fbtn{padding:5px 12px;border-radius:16px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;transition:all .15s}
+.fbtn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.fbtn:hover:not(.active){border-color:var(--muted);color:var(--text)}
+.search-input{flex:1;min-width:180px;padding:6px 12px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;outline:none}
+.search-input:focus{border-color:var(--blue)}
+.sort-sel{padding:5px 10px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:11px;outline:none}
+.rider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;max-height:60vh;overflow-y:auto;padding-right:4px}
+.rider-grid::-webkit-scrollbar{width:5px}
+.rider-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all .15s;position:relative}
+.rcard:hover{background:var(--hover);border-color:var(--blue)}
+.rcard.selected{border-color:var(--green);background:#22c55e0a}
+.rcard.disabled{opacity:.3;pointer-events:none}
+.rcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.rcard-name{font-weight:700;font-size:14px}
+.rcard-team{font-size:11px;color:var(--muted);margin-top:1px}
+.rcard-price{font-size:15px;font-weight:700;color:var(--accent)}
+.rcard-tags{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px}
+.rcard-stats{display:flex;gap:10px;font-size:10px;color:var(--muted)}
+.rcard-stats .sv{color:var(--text);font-weight:600}
+.rcheck{position:absolute;top:-5px;left:-5px;width:20px;height:20px;background:var(--green);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.rcard.selected .rcheck{display:flex}
+/* Summary */
+.summary-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.scard{background:var(--card);border-radius:var(--radius);padding:16px;text-align:center}
+.scard .slabel{font-size:11px;color:var(--muted)}
+.scard .sval{font-size:28px;font-weight:800;margin-top:4px}
+.optimize-btn{background:var(--accent);color:#000;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:block;margin:0 auto}
+.optimize-btn:hover{transform:scale(1.02);opacity:.9}
+.optimize-btn:disabled{opacity:.5;cursor:not-allowed}
+.strat-btns{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.strat-btn{padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all .15s}
+.strat-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Team list */
+.team-list .tl-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.tl-row:last-child{border-bottom:none}
+.tl-left{display:flex;align-items:center;gap:8px}
+.tl-rank{width:22px;height:22px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.tl-remove{background:var(--red);border:none;color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.empty-msg{text-align:center;padding:40px;color:var(--muted)}
+.empty-msg h3{color:var(--text);font-size:16px;margin-bottom:4px}
+@media(max-width:768px){.rider-grid,.lineup-grid{grid-template-columns:1fr}.summary-cards{grid-template-columns:repeat(2,1fr)}.weather-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Wielermanager 2026</h1>
+  <p>Voorjaarsklassiekers &bull; 14 koersen &bull; 74 renners &bull; Weer + Vorm + Strategie</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('dashboard')">Dashboard</button>
+  <button class="tab" onclick="showPanel('riders')">Renners</button>
+  <button class="tab" onclick="showPanel('team')">Team <span id="tcnt">(0)</span></button>
+  <button class="tab" onclick="showPanel('optimizer')">Optimaliseer</button>
+  <button class="tab" onclick="showPanel('transfers')">Transfers</button>
+</div>
+
+<div class="budget-bar">
+  <div class="budget-row"><h3>Budget</h3><div class="budget-amount" id="budgetDisp">€120M / €120M</div></div>
+  <div class="btrack"><div class="bfill" id="bfill" style="width:0%;background:var(--green)"></div></div>
+  <div class="bstats">
+    <span><span class="dot" style="background:var(--green)"></span>Besteed: <b id="spent">€0M</b></span>
+    <span><span class="dot" style="background:var(--blue)"></span>Renners: <b id="rcnt">0/20</b></span>
+    <span><span class="dot" style="background:var(--accent)"></span>Totaal punten: <b id="tpts">0</b></span>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="panel active" id="panel-dashboard">
+  <div id="raceTimeline" class="timeline"></div>
+  <div id="raceDetail"></div>
+</div>
+
+<!-- RIDERS -->
+<div class="panel" id="panel-riders">
+  <div class="filters">
+    <input type="text" class="search-input" placeholder="Zoek renner of ploeg..." oninput="renderRiders()">
+    <button class="fbtn active" data-f="all" onclick="setF(this)">Alles</button>
+    <button class="fbtn" data-f="cobbles" onclick="setF(this)">Kasseien</button>
+    <button class="fbtn" data-f="puncheur" onclick="setF(this)">Puncheur</button>
+    <button class="fbtn" data-f="sprinter" onclick="setF(this)">Sprinter</button>
+    <button class="fbtn" data-f="climber" onclick="setF(this)">Klimmer</button>
+    <button class="fbtn" data-f="all-rounder" onclick="setF(this)">All-round</button>
+    <select class="sort-sel" onchange="renderRiders()">
+      <option value="predicted">Punten ↓</option>
+      <option value="price-desc">Prijs ↓</option>
+      <option value="price-asc">Prijs ↑</option>
+      <option value="value">Waarde ↓</option>
+      <option value="name">Naam A-Z</option>
+    </select>
+  </div>
+  <div class="rider-grid" id="riderGrid"></div>
+</div>
+
+<!-- TEAM -->
+<div class="panel" id="panel-team">
+  <div class="lineup-section"><div class="team-list" id="teamList"></div></div>
+</div>
+
+<!-- OPTIMIZER -->
+<div class="panel" id="panel-optimizer">
+  <div style="background:var(--card);border-radius:var(--radius);padding:20px;text-align:center">
+    <h2 style="font-size:20px;margin-bottom:6px">Team Optimalisatie</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Berekent de beste 20 renners binnen €120M, inclusief optimale startopstelling en kopman per koers.</p>
+    <div class="strat-btns">
+      <button class="strat-btn active" data-s="balanced" onclick="setSt(this)">Gebalanceerd</button>
+      <button class="strat-btn" data-s="monuments" onclick="setSt(this)">Monumenten</button>
+      <button class="strat-btn" data-s="flemish" onclick="setSt(this)">Vlaams</button>
+      <button class="strat-btn" data-s="ardennes" onclick="setSt(this)">Ardennen</button>
+      <button class="strat-btn" data-s="value" onclick="setSt(this)">Beste waarde</button>
+    </div>
+    <button class="optimize-btn" onclick="runOptimizer()">Bereken optimaal team</button>
+    <div id="optResult"></div>
+  </div>
+</div>
+
+<!-- TRANSFERS -->
+<div class="panel" id="panel-transfers">
+  <div class="transfer-panel" id="transferPanel"></div>
+</div>
+</div>
+
+<script>
+// =====================================================
+// CORE DATA
+// =====================================================
+const BUDGET=120, MAX_R=20, MAX_TEAM=4;
+let sel=new Set(), curFilter='all', curStrat='balanced', activeRace=0;
+
+const RACES=[
+  {id:0,name:"Omloop Het Nieuwsblad",date:"2026-02-28",type:"worldtour",maxPts:100,terrain:"cobbles",loc:"Gent",
+   weather:{temp:8,rain:80,wind:22,dir:"ZW",desc:"Regen waarschijnlijk, koud",icon:"🌧️",impact:"Nat parcours bevoordeelt technische renners. Wind uit ZW = waaiers mogelijk op open stukken. Kopmannen met kasseiervaring profiteren."}},
+  {id:19,name:"Kuurne-Brussel-Kuurne",date:"2026-03-01",type:"other",maxPts:80,terrain:"cobbles",loc:"Kuurne",
+   weather:{temp:7,rain:55,wind:20,dir:"ZW",desc:"Koud en regenachtig",icon:"🌧️",impact:"Klassiek openingsweekend-weer. Kasseien en wind zorgen voor selectie. Sterke ploegen domineren. Sprintfinale met uitgedund peloton verwacht."}},
+  {id:2,name:"Strade Bianche",date:"2026-03-07",type:"worldtour",maxPts:100,terrain:"gravel",loc:"Siena",
+   weather:{temp:9,rain:25,wind:8,dir:"N",desc:"Overwegend droog, fris",icon:"⛅",impact:"Droge strade = snellere koers, minder technisch voordeel. Minder kans op verrassingen. Favorieten profiteren."}},
+  {id:6,name:"Milano-Sanremo",date:"2026-03-21",type:"monument",maxPts:125,terrain:"sprint",loc:"Sanremo",
+   weather:{temp:14,rain:20,wind:10,dir:"ZO",desc:"Zonnig, mild",icon:"☀️",impact:"Ideale condities voor een sprinterkoers. Cipressa + Poggio zijn beslissend. Snelle mannen in het voordeel."}},
+  {id:8,name:"E3 Saxo Classic",date:"2026-03-27",type:"worldtour",maxPts:100,terrain:"cobbles",loc:"Harelbeke",
+   weather:{temp:11,rain:30,wind:18,dir:"ZW",desc:"Overwegend droog, wolkenvelden",icon:"⛅",impact:"Goede omstandigheden. Klassiek afvalkoers op de hellingen. Paterberg en Oude Kwaremont zijn beslissend."}},
+  {id:9,name:"Gent-Wevelgem",date:"2026-03-29",type:"worldtour",maxPts:100,terrain:"sprint",loc:"Wevelgem",
+   weather:{temp:11,rain:25,wind:20,dir:"ZW",desc:"Droog met wolken",icon:"🌤️",impact:"Wind op de Kemmelberg-sector kan schifting maken. Sprint met beperkte groep verwacht."}},
+  {id:10,name:"Dwars door Vlaanderen",date:"2026-04-01",type:"worldtour",maxPts:100,terrain:"cobbles",loc:"Waregem",
+   weather:{temp:12,rain:30,wind:16,dir:"W",desc:"Lenteachtig, wisselend bewolkt",icon:"🌤️",impact:"Stijgende temperaturen. Goed parcours voor puncheurs die ook op kasseien uit de voeten kunnen."}},
+  {id:11,name:"Ronde van Vlaanderen",date:"2026-04-05",type:"monument",maxPts:125,terrain:"cobbles",loc:"Oudenaarde",
+   weather:{temp:13,rain:25,wind:14,dir:"Z",desc:"Overwegend droog, aangenaam",icon:"☀️",impact:"Droge kasseien = snelle koers. Minder verrassingen. Topfavorieten domineren. Koppenberg, Paterberg, Oude Kwaremont zijn de scherprechters."}},
+  {id:12,name:"Scheldeprijs",date:"2026-04-08",type:"other",maxPts:80,terrain:"sprint",loc:"Schoten",
+   weather:{temp:13,rain:20,wind:12,dir:"Z",desc:"Droog en mild",icon:"☀️",impact:"Klassieke massasprint. Pure sprinters nodig."}},
+  {id:13,name:"Paris-Roubaix",date:"2026-04-12",type:"monument",maxPts:125,terrain:"cobbles",loc:"Roubaix",
+   weather:{temp:12,rain:35,wind:18,dir:"NW",desc:"Kans op buien, winderig",icon:"🌦️",impact:"Regen op kasseien = Hel van het Noorden op zijn best. Techniek en kracht zijn allesbepalend. Trouée d'Arenberg en Carrefour de l'Arbre als sleutelmomenten."}},
+  {id:14,name:"Brabantse Pijl",date:"2026-04-15",type:"other",maxPts:80,terrain:"hilly",loc:"Overijse",
+   weather:{temp:14,rain:25,wind:10,dir:"Z",desc:"Aangenaam lenteweer",icon:"☀️",impact:"Heuvelachtig parcours favoriseert puncheurs. Muur van Geraardsbergen-types scoren hier."}},
+  {id:15,name:"Amstel Gold Race",date:"2026-04-19",type:"worldtour",maxPts:100,terrain:"hilly",loc:"Valkenburg",
+   weather:{temp:15,rain:20,wind:12,dir:"ZO",desc:"Droog, zachte temperaturen",icon:"☀️",impact:"Cauberg als slotklim. Puncheurs en snelle klimmers in het voordeel. Tactisch spel van ploegen."}},
+  {id:16,name:"La Flèche Wallonne",date:"2026-04-22",type:"worldtour",maxPts:100,terrain:"hilly",loc:"Hoei",
+   weather:{temp:15,rain:20,wind:10,dir:"Z",desc:"Droog en warm",icon:"☀️",impact:"Muur van Hoei beslist alles. Enkel pure klimmers/puncheurs maken kans. Explosiviteit > uithoudingsvermogen."}},
+  {id:17,name:"Liège-Bastogne-Liège",date:"2026-04-26",type:"monument",maxPts:125,terrain:"hilly",loc:"Luik",
+   weather:{temp:14,rain:30,wind:14,dir:"W",desc:"Wisselvallig, kans op buien",icon:"🌦️",impact:"La Doyenne. 260km uitputtingsslag. Côte de la Roche-aux-Faucons en Côte de Saint-Nicolas als scherprechters. Lange afstand bevoordeelt complete renners."}},
+  ];
+
+// Program: array of race names the rider will ride. Empty = rides all.
+// injured: status string or false
+// form: 0-100 current early-season form indicator
+
+const RIDERS=[
+  {id:1,name:"Tadej Pogačar",team:"UAE Team Emirates",nat:"🇸🇮",spec:"all-rounder",price:14,
+   sc:{cobbles:88,hilly:98,sprint:75,gravel:95},r25:{"Strade Bianche":1,"Ronde van Vlaanderen":1,"Paris-Roubaix":2,"Liège-Bastogne-Liège":1,"La Flèche Wallonne":1,"Amstel Gold Race":2,"Milano-Sanremo":3},r24:{"Strade Bianche":1,"Liège-Bastogne-Liège":1,"Milano-Sanremo":3},predPts:520,
+   form:85,injured:false,program:["Strade Bianche","Milano-Sanremo","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:2,name:"Mathieu van der Poel",team:"Alpecin-Premier Tech",nat:"🇳🇱",spec:"cobbles",price:14,
+   sc:{cobbles:98,hilly:78,sprint:82,gravel:85},r25:{"Milano-Sanremo":1,"E3 Saxo Classic":1,"Paris-Roubaix":1,"Ronde van Vlaanderen":3},r24:{"E3 Saxo Classic":1,"Ronde van Vlaanderen":1,"Paris-Roubaix":1,"Liège-Bastogne-Liège":3,"Milano-Sanremo":10},predPts:490,
+   form:90,injured:false,program:["Omloop Het Nieuwsblad","Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:3,name:"Wout van Aert",team:"Visma-Lease a Bike",nat:"🇧🇪",spec:"all-rounder",price:12,
+   sc:{cobbles:90,hilly:82,sprint:88,gravel:85},r25:{"Amstel Gold Race":4,"Dwars door Vlaanderen":2},r24:{"E3 Saxo Classic":3,"Omloop Het Nieuwsblad":3},predPts:340,
+   form:78,injured:"Enkelbreuk jan 2026, hersteld — start Omloop",program:["Omloop Het Nieuwsblad","Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:4,name:"Remco Evenepoel",team:"Red Bull-BORA-hansgrohe",nat:"🇧🇪",spec:"puncheur",price:12,
+   sc:{cobbles:60,hilly:92,sprint:65,gravel:78},r25:{"Amstel Gold Race":3,"La Flèche Wallonne":2},r24:{},predPts:280,
+   form:72,injured:false,program:["Amstel Gold Race","Liège-Bastogne-Liège"]},
+  {id:5,name:"Mads Pedersen",team:"Lidl-Trek",nat:"🇩🇰",spec:"cobbles",price:11,
+   sc:{cobbles:92,hilly:60,sprint:85,gravel:72},r25:{"Ronde van Vlaanderen":2,"E3 Saxo Classic":2,"Gent-Wevelgem":1,"Paris-Roubaix":3},r24:{"Milano-Sanremo":4,"Gent-Wevelgem":1,"Paris-Roubaix":3},predPts:390,
+   form:0,injured:"Polsbreuk + sleutelbeen — mist volledig voorjaar 2026",program:[]},
+  {id:6,name:"Jasper Philipsen",team:"Alpecin-Premier Tech",nat:"🇧🇪",spec:"sprinter",price:9,
+   sc:{cobbles:65,hilly:40,sprint:95,gravel:45},r25:{"Milano-Sanremo":5,"E3 Saxo Classic":3},r24:{"Milano-Sanremo":1,"Gent-Wevelgem":4,"Paris-Roubaix":2},predPts:260,
+   form:82,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs","Paris-Roubaix"]},
+  {id:7,name:"Tom Pidcock",team:"Q36.5 Pro Cycling",nat:"🇬🇧",spec:"all-rounder",price:8,
+   sc:{cobbles:78,hilly:88,sprint:60,gravel:90},r25:{"Strade Bianche":2,"La Flèche Wallonne":3,"Liège-Bastogne-Liège":9,"Dwars door Vlaanderen":4},r24:{"Amstel Gold Race":1},predPts:270,
+   form:82,injured:false,program:["Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:8,name:"Mattias Skjelmose",team:"Lidl-Trek",nat:"🇩🇰",spec:"climber",price:9,
+   sc:{cobbles:55,hilly:88,sprint:50,gravel:72},r25:{"Amstel Gold Race":1},r24:{},predPts:190,
+   form:80,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:9,name:"Filippo Ganna",team:"Ineos Grenadiers",nat:"🇮🇹",spec:"sprinter",price:9,
+   sc:{cobbles:72,hilly:35,sprint:88,gravel:60},r25:{"Milano-Sanremo":2,"E3 Saxo Classic":3},r24:{},predPts:180,
+   form:82,injured:false,program:["Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Paris-Roubaix"]},
+  {id:10,name:"Neilson Powless",team:"EF Education-EasyPost",nat:"🇺🇸",spec:"all-rounder",price:9,
+   sc:{cobbles:75,hilly:82,sprint:55,gravel:78},r25:{"Dwars door Vlaanderen":1,"Liège-Bastogne-Liège":10},r24:{},predPts:195,
+   form:0,injured:"Knieblessure — mist volledig voorjaar 2026",program:[]},
+  {id:11,name:"Christophe Laporte",team:"Visma-Lease a Bike",nat:"🇫🇷",spec:"all-rounder",price:9,
+   sc:{cobbles:82,hilly:68,sprint:82,gravel:70},r25:{},r24:{},predPts:180,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:12,name:"Matej Mohorič",team:"Bahrain Victorious",nat:"🇸🇮",spec:"puncheur",price:8,
+   sc:{cobbles:72,hilly:75,sprint:78,gravel:80},r25:{},r24:{"Milano-Sanremo":6},predPts:155,
+   form:78,injured:false,program:["Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:13,name:"Michael Matthews",team:"Jayco-AlUla",nat:"🇦🇺",spec:"sprinter",price:8,
+   sc:{cobbles:60,hilly:72,sprint:88,gravel:55},r25:{"Milano-Sanremo":4,"Amstel Gold Race":5},r24:{"Milano-Sanremo":2},predPts:185,
+   form:80,injured:false,program:["Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:14,name:"Kévin Vauquelin",team:"Arkéa-B&B Hotels",nat:"🇫🇷",spec:"puncheur",price:7,
+   sc:{cobbles:50,hilly:88,sprint:45,gravel:65},r25:{"La Flèche Wallonne":2},r24:{"La Flèche Wallonne":2},predPts:155,
+   form:78,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège","Brabantse Pijl"]},
+  {id:15,name:"Tim Wellens",team:"UAE Team Emirates",nat:"🇧🇪",spec:"puncheur",price:7,
+   sc:{cobbles:75,hilly:78,sprint:55,gravel:78},r25:{"Strade Bianche":3,"E3 Saxo Classic":8},r24:{},predPts:145,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Strade Bianche","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:16,name:"Maxim Van Gils",team:"Red Bull-BORA-hansgrohe",nat:"🇧🇪",spec:"puncheur",price:5,
+   sc:{cobbles:58,hilly:85,sprint:60,gravel:72},r24:{"Milano-Sanremo":7,"Strade Bianche":3,"La Flèche Wallonne":3},r25:{},predPts:160,
+   form:78,injured:"Geen klassiekers — Tour-focus 2026",program:[]},
+  {id:17,name:"Matteo Jorgenson",team:"Visma-Lease a Bike",nat:"🇺🇸",spec:"all-rounder",price:5,
+   sc:{cobbles:80,hilly:72,sprint:55,gravel:75},r25:{"E3 Saxo Classic":9,"Dwars door Vlaanderen":4},r24:{"Dwars door Vlaanderen":1},predPts:120,
+   form:80,injured:false,program:["Strade Bianche","Milano-Sanremo","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:18,name:"Dylan van Baarle",team:"Soudal-QuickStep",nat:"🇳🇱",spec:"cobbles",price:7,
+   sc:{cobbles:90,hilly:60,sprint:50,gravel:82},r25:{},r24:{},predPts:160,
+   form:75,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:19,name:"Jasper Stuyven",team:"Soudal-QuickStep",nat:"🇧🇪",spec:"cobbles",price:7,
+   sc:{cobbles:82,hilly:58,sprint:72,gravel:68},r25:{"E3 Saxo Classic":5},r24:{"Milano-Sanremo":8,"E3 Saxo Classic":2},predPts:155,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:20,name:"Stefan Küng",team:"Tudor Pro Cycling",nat:"🇨🇭",spec:"all-rounder",price:7,
+   sc:{cobbles:82,hilly:55,sprint:60,gravel:72},r25:{"E3 Saxo Classic":6},r24:{"Paris-Roubaix":5,"Dwars door Vlaanderen":3},predPts:145,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:21,name:"Tiesj Benoot",team:"Decathlon-AG2R",nat:"🇧🇪",spec:"all-rounder",price:7,
+   sc:{cobbles:75,hilly:80,sprint:50,gravel:75},r25:{"Liège-Bastogne-Liège":5,"Amstel Gold Race":8,"Dwars door Vlaanderen":3},r24:{"Amstel Gold Race":3,"La Flèche Wallonne":9},predPts:165,
+   form:0,injured:"Mist volledig voorjaar 2026",program:[]},
+  {id:22,name:"Tim Merlier",team:"Soudal-QuickStep",nat:"🇧🇪",spec:"sprinter",price:7,
+   sc:{cobbles:55,hilly:30,sprint:95,gravel:35},r25:{"Gent-Wevelgem":2},r24:{"Gent-Wevelgem":8},predPts:140,
+   form:15,injured:"Knieblessure — mist waarschijnlijk volledig voorjaar",program:[]},
+  {id:23,name:"Biniam Girmay",team:"NSN Cycling Team",nat:"🇪🇷",spec:"sprinter",price:5,
+   sc:{cobbles:65,hilly:45,sprint:90,gravel:55},r25:{"Gent-Wevelgem":7},r24:{"Gent-Wevelgem":7},predPts:135,
+   form:78,injured:false,program:["Milano-Sanremo","Gent-Wevelgem","Scheldeprijs","E3 Saxo Classic","Dwars door Vlaanderen"]},
+  {id:24,name:"Juan Ayuso",team:"Lidl-Trek",nat:"🇪🇸",spec:"climber",price:8,
+   sc:{cobbles:50,hilly:90,sprint:55,gravel:72},r25:{},r24:{},predPts:140,
+   form:78,injured:"Geen klassiekers — Giro-focus 2026",program:[]},
+  {id:25,name:"Arnaud De Lie",team:"Lotto-Dstny",nat:"🇧🇪",spec:"sprinter",price:6,
+   sc:{cobbles:70,hilly:55,sprint:88,gravel:55},r25:{},r24:{},predPts:115,
+   form:82,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs","Paris-Roubaix"]},
+  {id:26,name:"Benoît Cosnefroy",team:"UAE Team Emirates",nat:"🇫🇷",spec:"puncheur",price:6,
+   sc:{cobbles:55,hilly:85,sprint:45,gravel:65},r24:{"La Flèche Wallonne":4},r25:{},predPts:130,
+   form:78,injured:false,program:["Strade Bianche","Milano-Sanremo","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:27,name:"Olav Kooij",team:"Visma-Lease a Bike",nat:"🇳🇱",spec:"sprinter",price:6,
+   sc:{cobbles:40,hilly:25,sprint:95,gravel:30},r24:{"Gent-Wevelgem":6},r25:{},predPts:115,
+   form:78,injured:false,program:["Milano-Sanremo","Scheldeprijs"]},
+  {id:28,name:"Jonathan Milan",team:"Lidl-Trek",nat:"🇮🇹",spec:"sprinter",price:6,
+   sc:{cobbles:48,hilly:28,sprint:93,gravel:35},r25:{"Gent-Wevelgem":3},r24:{"Gent-Wevelgem":5},predPts:120,
+   form:82,injured:false,program:["Kuurne-Brussel-Kuurne","Milano-Sanremo","Gent-Wevelgem","Dwars door Vlaanderen","Paris-Roubaix"]},
+  {id:29,name:"Nils Politt",team:"UAE Team Emirates",nat:"🇩🇪",spec:"cobbles",price:3,
+   sc:{cobbles:85,hilly:45,sprint:50,gravel:72},r24:{"Ronde van Vlaanderen":3,"Omloop Het Nieuwsblad":2},r25:{},predPts:130,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:30,name:"Søren Wærenskjold",team:"Uno-X Mobility",nat:"🇳🇴",spec:"all-rounder",price:5,
+   sc:{cobbles:72,hilly:45,sprint:75,gravel:55},r25:{"Omloop Het Nieuwsblad":1},r24:{},predPts:110,
+   form:82,injured:false,program:["Omloop Het Nieuwsblad","Milano-Sanremo","Scheldeprijs","Paris-Roubaix"]},
+  {id:31,name:"Paul Magnier",team:"Soudal-QuickStep",nat:"🇫🇷",spec:"all-rounder",price:5,
+   sc:{cobbles:70,hilly:55,sprint:78,gravel:60},r25:{"Omloop Het Nieuwsblad":2},r24:{},predPts:115,
+   form:85,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs"]},
+  {id:32,name:"Romain Grégoire",team:"Groupama-FDJ",nat:"🇫🇷",spec:"climber",price:5,
+   sc:{cobbles:50,hilly:82,sprint:45,gravel:62},r25:{"Amstel Gold Race":7,"Dwars door Vlaanderen":5},r24:{"La Flèche Wallonne":7},predPts:120,
+   form:82,injured:false,program:["Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Brabantse Pijl","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:33,name:"Giulio Ciccone",team:"Lidl-Trek",nat:"🇮🇹",spec:"climber",price:5,
+   sc:{cobbles:35,hilly:88,sprint:30,gravel:55},r25:{"Liège-Bastogne-Liège":2},r24:{},predPts:105,
+   form:78,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:34,name:"Ben Healy",team:"UAE Team Emirates",nat:"🇮🇪",spec:"climber",price:5,
+   sc:{cobbles:45,hilly:85,sprint:40,gravel:60},r25:{"Liège-Bastogne-Liège":3,"Amstel Gold Race":10},r24:{},predPts:110,
+   form:80,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège","Brabantse Pijl"]},
+  {id:35,name:"Thibau Nys",team:"Lidl-Trek",nat:"🇧🇪",spec:"cobbles",price:5,
+   sc:{cobbles:78,hilly:72,sprint:60,gravel:70},r25:{"Liège-Bastogne-Liège":5},r24:{},predPts:115,
+   form:82,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:36,name:"Alexander Kristoff",team:"Uno-X Mobility",nat:"🇳🇴",spec:"sprinter",price:5,
+   sc:{cobbles:68,hilly:30,sprint:85,gravel:42},r25:{"Gent-Wevelgem":4},r24:{},predPts:90,
+   form:72,injured:false,program:["Omloop Het Nieuwsblad","Milano-Sanremo","Gent-Wevelgem","Scheldeprijs","Paris-Roubaix"]},
+  {id:37,name:"Jordi Meeus",team:"Red Bull-BORA-hansgrohe",nat:"🇧🇪",spec:"sprinter",price:5,
+   sc:{cobbles:55,hilly:30,sprint:88,gravel:40},r25:{"Gent-Wevelgem":9},r24:{"Gent-Wevelgem":3},predPts:95,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","Scheldeprijs"]},
+  {id:38,name:"Marc Hirschi",team:"Lidl-Trek",nat:"🇨🇭",spec:"all-rounder",price:5,
+   sc:{cobbles:55,hilly:82,sprint:55,gravel:65},r24:{"Amstel Gold Race":2},r25:{},predPts:100,
+   form:78,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:39,name:"Luca Mozzato",team:"Soudal-QuickStep",nat:"🇮🇹",spec:"sprinter",price:5,
+   sc:{cobbles:72,hilly:40,sprint:78,gravel:55},r24:{"Ronde van Vlaanderen":2},r25:{},predPts:95,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Milano-Sanremo","E3 Saxo Classic","Gent-Wevelgem","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:40,name:"Stephen Williams",team:"Israel-Premier Tech",nat:"🇬🇧",spec:"puncheur",price:5,
+   sc:{cobbles:45,hilly:88,sprint:40,gravel:60},r24:{"La Flèche Wallonne":1},r25:{},predPts:100,
+   form:78,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège","Brabantse Pijl"]},
+  {id:41,name:"Alberto Bettiol",team:"EF Education-EasyPost",nat:"🇮🇹",spec:"cobbles",price:5,
+   sc:{cobbles:82,hilly:65,sprint:50,gravel:72},r24:{"Milano-Sanremo":5},r25:{},predPts:100,
+   form:78,injured:false,program:["Strade Bianche","Milano-Sanremo","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:42,name:"Jan Tratnik",team:"Visma-Lease a Bike",nat:"🇸🇮",spec:"all-rounder",price:4,
+   sc:{cobbles:78,hilly:60,sprint:55,gravel:65},r24:{"Omloop Het Nieuwsblad":1},r25:{},predPts:80,
+   form:75,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:43,name:"Casper Pedersen",team:"Lidl-Trek",nat:"🇩🇰",spec:"cobbles",price:4,
+   sc:{cobbles:75,hilly:40,sprint:68,gravel:55},r25:{"E3 Saxo Classic":4},r24:{},predPts:80,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:44,name:"Mauri Vansevenant",team:"Soudal-QuickStep",nat:"🇧🇪",spec:"climber",price:4,
+   sc:{cobbles:45,hilly:82,sprint:35,gravel:55},r24:{"Amstel Gold Race":4},r25:{},predPts:75,
+   form:78,injured:false,program:["Dwars door Vlaanderen","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège","Brabantse Pijl"]},
+  {id:45,name:"Julian Alaphilippe",team:"Tudor Pro Cycling",nat:"🇫🇷",spec:"puncheur",price:4,
+   sc:{cobbles:60,hilly:82,sprint:50,gravel:65},r24:{"Milano-Sanremo":9},r25:{},predPts:75,
+   form:65,injured:false,program:["Strade Bianche","Milano-Sanremo","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:46,name:"Romain Bardet",team:"Decathlon-AG2R",nat:"🇫🇷",spec:"climber",price:4,
+   sc:{cobbles:30,hilly:85,sprint:25,gravel:50},r24:{"Liège-Bastogne-Liège":2},r25:{},predPts:65,
+   form:72,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:47,name:"Simone Velasco",team:"Astana-Qazaqstan",nat:"🇮🇹",spec:"climber",price:3,
+   sc:{cobbles:35,hilly:78,sprint:30,gravel:45},r25:{"Liège-Bastogne-Liège":4},r24:{},predPts:55,
+   form:75,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:48,name:"Mike Teunissen",team:"Visma-Lease a Bike",nat:"🇳🇱",spec:"cobbles",price:3,
+   sc:{cobbles:72,hilly:40,sprint:55,gravel:55},r25:{"E3 Saxo Classic":10},r24:{},predPts:50,
+   form:72,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:49,name:"Daniel F. Martínez",team:"Red Bull-BORA-hansgrohe",nat:"🇨🇴",spec:"climber",price:4,
+   sc:{cobbles:35,hilly:85,sprint:30,gravel:50},r25:{"Liège-Bastogne-Liège":7},r24:{},predPts:60,
+   form:78,injured:false,program:["Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:50,name:"Kaden Groves",team:"Alpecin-Premier Tech",nat:"🇦🇺",spec:"sprinter",price:4,
+   sc:{cobbles:40,hilly:25,sprint:90,gravel:30},r25:{"Milano-Sanremo":5},r24:{},predPts:65,
+   form:78,injured:false,program:["Milano-Sanremo","Gent-Wevelgem","Scheldeprijs"]},
+  {id:51,name:"Matthew Brennan",team:"Visma-Lease a Bike",nat:"🇬🇧",spec:"all-rounder",price:6,
+   sc:{cobbles:78,hilly:65,sprint:75,gravel:68},r25:{"Omloop Het Nieuwsblad":4,"E3 Saxo Classic":7,"Dwars door Vlaanderen":6},r24:{},predPts:155,
+   form:88,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:52,name:"Milan Fretin",team:"Cofidis",nat:"🇧🇪",spec:"sprinter",price:4,
+   sc:{cobbles:62,hilly:35,sprint:85,gravel:40},r25:{"Scheldeprijs":2,"Kuurne-Brussel-Kuurne":3},r24:{},predPts:130,
+   form:85,injured:false,program:["Kuurne-Brussel-Kuurne","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs"]},
+  {id:53,name:"Mathias Vacek",team:"Lidl-Trek",nat:"🇨🇿",spec:"all-rounder",price:5,
+   sc:{cobbles:75,hilly:68,sprint:72,gravel:65},r25:{},r24:{},predPts:120,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:54,name:"Lukas Kubis",team:"Unibet Rose Rockets",nat:"🇸🇰",spec:"all-rounder",price:4,
+   sc:{cobbles:70,hilly:55,sprint:72,gravel:55},r25:{"Omloop Het Nieuwsblad":6,"Kuurne-Brussel-Kuurne":9},r24:{},predPts:110,
+   form:85,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs","Paris-Roubaix"]},
+  {id:55,name:"Paul Seixas",team:"Decathlon-AG2R",nat:"🇫🇷",spec:"puncheur",price:5,
+   sc:{cobbles:50,hilly:82,sprint:45,gravel:68},r25:{},r24:{},predPts:105,
+   form:82,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:56,name:"Lennert Van Eetvelt",team:"Lotto-Intermarché",nat:"🇧🇪",spec:"climber",price:5,
+   sc:{cobbles:35,hilly:88,sprint:35,gravel:60},r25:{},r24:{},predPts:100,
+   form:85,injured:false,program:["Strade Bianche","Milano-Sanremo","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:57,name:"Florian Vermeersch",team:"UAE Team Emirates",nat:"🇧🇪",spec:"cobbles",price:5,
+   sc:{cobbles:85,hilly:50,sprint:55,gravel:72},r25:{},r24:{"Paris-Roubaix":2},predPts:115,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:58,name:"Arne Marit",team:"Red Bull-BORA-hansgrohe",nat:"🇧🇪",spec:"sprinter",price:4,
+   sc:{cobbles:58,hilly:35,sprint:82,gravel:40},r25:{},r24:{},predPts:85,
+   form:88,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:59,name:"Pavel Bittner",team:"Picnic-PostNL",nat:"🇨🇿",spec:"sprinter",price:3,
+   sc:{cobbles:55,hilly:30,sprint:82,gravel:35},r25:{"Kuurne-Brussel-Kuurne":6,"Scheldeprijs":9},r24:{},predPts:75,
+   form:80,injured:false,program:["Kuurne-Brussel-Kuurne","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs","Paris-Roubaix"]}
+,
+  {id:60,name:"Oliver Naesen",team:"Decathlon-AG2R",nat:"BEL",spec:"cobbles",price:"3M",
+   sc:{sprint:65,cobbles:78,hilly:68,gc:35},
+   r25:{},r24:{},predPts:70,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:61,name:"Quinten Hermans",team:"Q36.5 Pro Cycling",nat:"BEL",spec:"puncheur",price:"4M",
+   sc:{sprint:55,cobbles:62,hilly:80,gc:50},
+   r25:{},r24:{},predPts:80,
+   form:80,injured:false,program:["Strade Bianche","Milano-Sanremo","Brabantse Pijl","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:62,name:"Dylan Teuns",team:"Israel-Premier Tech",nat:"BEL",spec:"puncheur",price:"3M",
+   sc:{sprint:45,cobbles:55,hilly:82,gc:58},
+   r25:{},r24:{},predPts:65,
+   form:72,injured:false,program:["Strade Bianche","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:63,name:"Alex Aranburu",team:"Movistar Team",nat:"ESP",spec:"puncheur",price:"3M",
+   sc:{sprint:72,cobbles:58,hilly:75,gc:42},
+   r25:{},r24:{},predPts:70,
+   form:82,injured:false,program:["Milano-Sanremo","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:64,name:"Yves Lampaert",team:"Soudal-QuickStep",nat:"BEL",spec:"cobbles",price:"3M",
+   sc:{sprint:58,cobbles:82,hilly:52,gc:35},
+   r25:{},r24:{},predPts:70,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:65,name:"Laurence Pithie",team:"Red Bull-BORA-hansgrohe",nat:"NZL",spec:"cobbles",price:"2M",
+   sc:{sprint:62,cobbles:72,hilly:58,gc:38},
+   r25:{},r24:{},predPts:60,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:66,name:"Tom Crabbe",team:"Team Flanders-Baloise",nat:"BEL",spec:"all-rounder",price:"1M",
+   sc:{sprint:68,cobbles:65,hilly:55,gc:30},
+   r25:{},r24:{},predPts:45,
+   form:82,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs"]},
+  {id:67,name:"Tobias Lund Andresen",team:"Decathlon-AG2R",nat:"DEN",spec:"sprinter",price:"3M",
+   sc:{sprint:82,cobbles:55,hilly:40,gc:30},
+   r25:{},r24:{},predPts:55,
+   form:78,injured:false,program:["Kuurne-Brussel-Kuurne","Scheldeprijs"]},
+  {id:68,name:"Jenno Berckmoes",team:"Lotto-Intermarché",nat:"BEL",spec:"puncheur",price:"2M",
+   sc:{sprint:62,cobbles:65,hilly:72,gc:40},
+   r25:{},r24:{},predPts:55,
+   form:80,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Brabantse Pijl","Amstel Gold Race"]},
+  {id:69,name:"Jarno Widar",team:"Lotto-Intermarché",nat:"BEL",spec:"climber",price:"2M",
+   sc:{sprint:45,cobbles:50,hilly:78,gc:65},
+   r25:{},r24:{},predPts:50,
+   form:78,injured:false,program:["Strade Bianche","Brabantse Pijl","Amstel Gold Race","La Flèche Wallonne","Liège-Bastogne-Liège"]},
+  {id:70,name:"Quinn Simmons",team:"EF Education-EasyPost",nat:"USA",spec:"cobbles",price:"2M",
+   sc:{sprint:60,cobbles:70,hilly:62,gc:38},
+   r25:{},r24:{},predPts:50,
+   form:76,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:71,name:"Dylan Groenewegen",team:"Unibet Rose Rockets",nat:"NED",spec:"sprinter",price:"1M",
+   sc:{sprint:88,cobbles:42,hilly:28,gc:18},
+   r25:{},r24:{},predPts:55,
+   form:84,injured:false,program:["Kuurne-Brussel-Kuurne","Milano-Sanremo","Gent-Wevelgem","Scheldeprijs"]},
+  {id:72,name:"Gianni Vermeersch",team:"Red Bull-BORA-hansgrohe",nat:"BEL",spec:"cobbles",price:"2M",
+   sc:{sprint:55,cobbles:80,hilly:55,gc:30},
+   r25:{},r24:{},predPts:60,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Paris-Roubaix"]},
+  {id:73,name:"Arjen Livyns",team:"Astana-Qazaqstan",nat:"BEL",spec:"all-rounder",price:"2M",
+   sc:{sprint:60,cobbles:68,hilly:62,gc:35},
+   r25:{},r24:{},predPts:50,
+   form:78,injured:false,program:["Omloop Het Nieuwsblad","Kuurne-Brussel-Kuurne","E3 Saxo Classic","Gent-Wevelgem","Dwars door Vlaanderen","Ronde van Vlaanderen","Scheldeprijs","Paris-Roubaix"]},
+  {id:74,name:"Fabio Jakobsen",team:"Picnic-PostNL",nat:"NED",spec:"sprinter",price:"2M",
+   sc:{sprint:85,cobbles:42,hilly:30,gc:18},
+   r25:{},r24:{},predPts:50,
+   form:68,injured:false,program:["Kuurne-Brussel-Kuurne","Milano-Sanremo","Gent-Wevelgem","Scheldeprijs"]}
+];
+
+// =====================================================
+// SCORING ENGINE WITH WEATHER
+// =====================================================
+const PTS={monument:[125,100,85,75,65,55,50,45,40,35,30,28,26,24,22,20,18,16,14,12,10,9,8,7,6,5,4,3,2,1],worldtour:[100,80,68,60,52,44,40,36,32,28,24,22,20,18,16,14,12,10,8,6,5,4,3,2,1],other:[80,64,54,48,42,36,32,28,24,20,18,16,14,12,10,8,7,6,5,4,3,2,1]};
+
+function calcRaceScore(rider, race) {
+  // Check if rider is in program for this race
+  if (rider.program && rider.program.length > 0 && !rider.program.includes(race.name)) {
+    return { pos: 99, pts: 0, captainBonus: 0, weatherMod: 0, notInProgram: true };
+  }
+  // If injured with form 0, no points
+  if (rider.injured && rider.form === 0) {
+    return { pos: 99, pts: 0, captainBonus: 0, weatherMod: 0, injured: true };
+  }
+
+  let ts = rider.sc[race.terrain] || 50;
+  if (race.terrain === 'gravel') ts = rider.sc.cobbles*.4 + rider.sc.hilly*.3 + rider.sc.sprint*.3;
+
+  // Form adjustment (default form = 80 if not set)
+  const form = rider.form !== undefined ? rider.form : 80;
+  const formMod = (form - 80) * 0.3; // form 100 = +6, form 50 = -9, form 30 = -15
+
+  // Weather adjustments
+  const w = race.weather;
+  let weatherMod = 0;
+  if (w.rain > 60) { // Wet race
+    if (rider.spec === 'cobbles' || rider.spec === 'all-rounder') weatherMod += 8;
+    if (rider.spec === 'sprinter') weatherMod -= 6;
+  }
+  if (w.wind > 20) { // Windy
+    if (rider.sc.cobbles > 75 || rider.spec === 'all-rounder') weatherMod += 5;
+    if (rider.spec === 'sprinter' && rider.sc.cobbles < 60) weatherMod -= 8;
+  }
+  if (w.temp < 8) { // Cold
+    weatherMod += (rider.sc.cobbles > 80 ? 3 : -2);
+  }
+
+  // Historical bonus
+  let hist = 0;
+  const rn = race.name;
+  if (rider.r25 && rider.r25[rn]) { const p = rider.r25[rn]; hist += Math.max(0,(15-p)*4); }
+  if (rider.r24 && rider.r24[rn]) { const p = rider.r24[rn]; hist += Math.max(0,(15-p)*2.5); }
+
+  let pos = Math.max(1, Math.round(35 - (ts+weatherMod+formMod)/3.5 - hist/8));
+  let pts = 0;
+  const tbl = PTS[race.type];
+  if (pos <= tbl.length) pts = tbl[pos-1];
+
+  // Captain bonus (for display purposes)
+  let captainBonus = Math.round(pts * 0.3);
+
+  return { pos, pts, captainBonus, weatherMod, formMod: Math.round(formMod), notInProgram: false, injured: !!rider.injured };
+}
+
+function getBestLineup(riderIds, race) {
+  const scored = riderIds.map(id => {
+    const r = RIDERS.find(x=>x.id===id);
+    const s = calcRaceScore(r, race);
+    return {...r, ...s};
+  });
+
+  // Split: available riders (in program & not fully injured) vs unavailable
+  const available = scored.filter(r => !r.notInProgram && !(r.injured && r.form === 0)).sort((a,b) => b.pts - a.pts);
+  const unavailable = scored.filter(r => r.notInProgram || (r.injured && r.form === 0));
+
+  const starters = available.slice(0, 12);
+  const reserves = [...available.slice(12), ...unavailable];
+  const captain = starters[0]; // Best scorer = captain
+
+  return { starters, reserves, captain, totalPts: starters.reduce((s,r) => s+r.pts, 0) + (captain ? captain.captainBonus : 0), unavailableCount: unavailable.length };
+}
+
+// =====================================================
+// UI
+// =====================================================
+function showPanel(n) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  event.target.classList.add('active');
+  if(n==='dashboard') renderDashboard();
+  if(n==='riders') renderRiders();
+  if(n==='team') renderTeamList();
+  if(n==='transfers') renderTransfers();
+}
+
+function renderTimeline() {
+  const el = document.getElementById('raceTimeline');
+  const today = new Date('2026-02-25');
+  el.innerHTML = RACES.sort((a,b)=>new Date(a.date)-new Date(b.date)).map((r,i) => {
+    const d = new Date(r.date);
+    const done = d < today;
+    const act = i === activeRace;
+    const months = ['jan','feb','mrt','apr','mei'];
+    return `<div class="tcard ${done?'done':''} ${act?'active':''}" onclick="selectRace(${i})">
+      <div class="tdate">${d.getDate()} ${months[d.getMonth()]} ${r.weather.icon}</div>
+      <div class="tname">${r.name.length>20?r.name.substring(0,18)+'…':r.name}</div>
+      <div class="ttype ttype-${r.type}">${r.type==='monument'?'MONUMENT':r.type==='worldtour'?'WT':'PRO'} ${r.maxPts}pt</div>
+    </div>`;
+  }).join('');
+}
+
+function selectRace(i) {
+  activeRace = i;
+  renderDashboard();
+}
+
+function renderDashboard() {
+  renderTimeline();
+  const race = RACES.sort((a,b)=>new Date(a.date)-new Date(b.date))[activeRace];
+  const el = document.getElementById('raceDetail');
+  const d = new Date(race.date);
+  const months = ['januari','februari','maart','april','mei'];
+  const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+
+  let lineupHtml = '';
+  if (sel.size > 0) {
+    const lu = getBestLineup([...sel], race);
+    lineupHtml = `
+    <div class="lineup-section">
+      <h3>Optimale opstelling (${lu.starters.length} starters + ${lu.reserves.length} reserves${lu.unavailableCount ? ` · <span style="color:var(--red)">${lu.unavailableCount} niet beschikbaar</span>` : ''})</h3>
+      <div style="margin-bottom:8px;font-size:13px">Geschatte punten deze koers: <b style="color:var(--accent);font-size:18px">${lu.totalPts}</b> (incl. kopmanbonus)</div>
+      <div class="lineup-grid">
+        ${lu.captain ? `<div class="lcard captain">
+          <div class="lcard-left"><div class="lcard-rank captain-rank">C</div><div class="lcard-info"><div class="lname">${lu.captain.nat} ${lu.captain.name}</div><div class="lteam">${lu.captain.team} · KOPMAN</div></div></div>
+          <div class="lcard-right"><div class="lpts">${lu.captain.pts}+${lu.captain.captainBonus}pt</div><div class="lpos">#${lu.captain.pos} verwacht</div></div>
+        </div>` : ''}
+        ${lu.starters.slice(1).map((r,i) => `<div class="lcard starter">
+          <div class="lcard-left"><div class="lcard-rank starter-rank">${i+2}</div><div class="lcard-info"><div class="lname">${r.nat} ${r.name}</div><div class="lteam">${r.team}</div></div></div>
+          <div class="lcard-right"><div class="lpts">${r.pts}pt</div><div class="lpos">#${r.pos} verwacht ${r.weatherMod>0?'<span style="color:var(--green)">↑weer</span>':r.weatherMod<-3?'<span style="color:var(--red)">↓weer</span>':''}</div></div>
+        </div>`).join('')}
+        ${lu.reserves.map((r,i) => `<div class="lcard reserve" style="${r.notInProgram?'opacity:.4':''}${r.injured&&r.form===0?'opacity:.3':''}">
+          <div class="lcard-left"><div class="lcard-rank reserve-rank">R${i+1}</div><div class="lcard-info"><div class="lname">${r.nat} ${r.name} ${r.notInProgram?'<span style="color:var(--muted);font-size:9px">RIJDT NIET</span>':r.injured&&r.form===0?'<span style="color:var(--red);font-size:9px">GEBLESSEERD</span>':''}</div><div class="lteam">${r.team}</div></div></div>
+          <div class="lcard-right"><div class="lpts" style="color:var(--muted)">${r.pts}pt</div><div class="lpos">${r.notInProgram||r.pts===0?'—':'#'+r.pos}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    lineupHtml = '<div class="lineup-section"><div class="empty-msg"><h3>Kies eerst je team</h3><p>Ga naar Optimaliseer of Renners om een team samen te stellen.</p></div></div>';
+  }
+
+  el.innerHTML = `
+    <div class="weather-box">
+      <div class="weather-header">
+        <div>
+          <h2>${race.name}</h2>
+          <p style="color:var(--muted);font-size:13px">${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} 2026 · ${race.loc} · <span class="ttype ttype-${race.type}" style="vertical-align:middle">${race.type==='monument'?'MONUMENT':race.type==='worldtour'?'WORLD TOUR':'PRO'} ${race.maxPts}pt</span></p>
+        </div>
+        <div class="weather-icon">${race.weather.icon}</div>
+      </div>
+      <div class="weather-grid">
+        <div class="wstat"><div class="wlabel">Temperatuur</div><div class="wval">${race.weather.temp}°<span class="wunit">C</span></div></div>
+        <div class="wstat"><div class="wlabel">Regenkans</div><div class="wval" style="color:${race.weather.rain>50?'var(--blue)':'var(--green)'}">${race.weather.rain}<span class="wunit">%</span></div></div>
+        <div class="wstat"><div class="wlabel">Wind</div><div class="wval">${race.weather.wind}<span class="wunit"> km/h</span></div></div>
+        <div class="wstat"><div class="wlabel">Windrichting</div><div class="wval">${race.weather.dir}</div></div>
+        <div class="wstat"><div class="wlabel">Terrein</div><div class="wval" style="font-size:14px">${{cobbles:'Kasseien',hilly:'Heuvels',sprint:'Vlak/Sprint',gravel:'Gravel'}[race.terrain]}</div></div>
+        <div class="wstat"><div class="wlabel">Beschrijving</div><div class="wval" style="font-size:12px">${race.weather.desc}</div></div>
+      </div>
+      <div class="weather-impact">
+        <h4>Impact op de koers</h4>
+        <p>${race.weather.impact}</p>
+      </div>
+    </div>
+    ${lineupHtml}
+    <div class="prognosis">
+      <h3>Volledige prognose top 10</h3>
+      <table class="prog-table">
+        <thead><tr><th>Pos</th><th>Renner</th><th>Team</th><th>Type</th><th>Punten</th><th>Weer-effect</th></tr></thead>
+        <tbody>${getTop10Prognosis(race)}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function getTop10Prognosis(race) {
+  const all = RIDERS.map(r => {
+    const s = calcRaceScore(r, race);
+    return {...r, ...s};
+  }).filter(r => !r.notInProgram && r.pts > 0).sort((a,b) => a.pos - b.pos).slice(0, 15);
+
+  return all.map((r,i) => {
+    const inTeam = sel.has(r.id);
+    const injNote = r.injured ? `<span style="color:var(--orange);font-size:9px;margin-left:3px">⚠ ${typeof r.injured==='string'?'geblesseerd':'twijfel'}</span>` : '';
+    const formNote = r.formMod && r.formMod !== 0 ? `<span style="color:${r.formMod>0?'var(--green)':'var(--red)'};font-size:10px;margin-left:3px">${r.formMod>0?'+':''}${r.formMod}</span>` : '';
+    return `<tr style="${inTeam?'background:#22c55e10;font-weight:600':''}">
+      <td class="prog-pos">${i+1}</td>
+      <td>${r.nat} ${r.name} ${inTeam?'<span style="color:var(--green);font-size:10px">IN TEAM</span>':''}${injNote}</td>
+      <td style="color:var(--muted);font-size:11px">${r.team}</td>
+      <td><span class="tag tag-${r.spec}">${r.spec}</span></td>
+      <td class="prog-pts">${r.pts}</td>
+      <td style="color:${r.weatherMod>0?'var(--green)':r.weatherMod<0?'var(--red)':'var(--muted)'}">${r.weatherMod>0?'+':r.weatherMod<0?'':'±'}${r.weatherMod}${formNote}</td>
+    </tr>`;
+  }).join('');
+}
+
+// TRANSFERS
+function renderTransfers() {
+  const el = document.getElementById('transferPanel');
+  el.innerHTML = `
+    <h3>Transferplanner</h3>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:12px"><b>NIEUW 2026:</b> Onbeperkt transfers, maar escalerende kosten. De eerste 3 zijn gratis, daarna kost elke transfer €1M extra van je budget.</p>
+
+    <div style="background:var(--card2);border-radius:8px;padding:12px;margin-bottom:14px">
+      <h4 style="font-size:12px;color:var(--accent);margin-bottom:6px">Transferkosten 2026</h4>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;font-size:11px">
+        <div style="background:var(--card);padding:6px 8px;border-radius:4px;text-align:center"><div style="color:var(--green);font-weight:700">Transfer 1-3</div><div>GRATIS</div></div>
+        <div style="background:var(--card);padding:6px 8px;border-radius:4px;text-align:center"><div style="color:var(--orange);font-weight:700">Transfer 4</div><div>€1M</div></div>
+        <div style="background:var(--card);padding:6px 8px;border-radius:4px;text-align:center"><div style="color:var(--orange);font-weight:700">Transfer 5</div><div>€2M</div></div>
+        <div style="background:var(--card);padding:6px 8px;border-radius:4px;text-align:center"><div style="color:var(--red);font-weight:700">Transfer 6</div><div>€3M</div></div>
+        <div style="background:var(--card);padding:6px 8px;border-radius:4px;text-align:center"><div style="color:var(--red);font-weight:700">Transfer 7+</div><div>€4M+</div></div>
+      </div>
+    </div>
+
+    <div class="transfer-advice">
+      <div class="twhen">GRATIS TRANSFER 1 — Na Gent-Wevelgem (29 maart)</div>
+      <div class="twhat">Wissel je pure sprinters voor puncheurs/klimmers</div>
+      <div class="twhy">De Vlaamse sprintkoersen zijn voorbij. Renners als Kooij, Milan of Bittner scoren nauwelijks meer na de Ronde. Haal Ardennen-specialisten als Jorgenson (€5M, enkel Ardennen), Vauquelin of Van Eetvelt. Fretin en Kubis leveren dan ook niets meer op.</div>
+    </div>
+
+    <div class="transfer-advice">
+      <div class="twhen">GRATIS TRANSFER 2 — Na Paris-Roubaix (12 april)</div>
+      <div class="twhat">Wissel je kasseispecialisten voor klimtalent</div>
+      <div class="twhy">Na Roubaix zijn enkel nog heuvelklassiekers. Renners als Politt (€3M), Van Baarle, Vermeersch of Küng scoren niet meer in Amstel of Luik. Haal klimmers als Ciccone, Bardet of Martínez — die kosten weinig en rijden enkel de Ardennen.</div>
+    </div>
+
+    <div class="transfer-advice">
+      <div class="twhen">GRATIS TRANSFER 3 — Reserve voor noodgeval</div>
+      <div class="twhat">Houd 1 transfer achter de hand voor blessures/ziekte</div>
+      <div class="twhy">Elk voorjaar valt er minstens één toprenner weg. Pedersen is al twijfelachtig, Merlier mist het voorjaar. Als Pogačar, Van der Poel of Van Aert uitvalt, wil je snel kunnen wisselen zonder €1M boete te betalen.</div>
+    </div>
+
+    <div class="transfer-advice" style="border-left-color:var(--orange)">
+      <div class="twhen" style="color:var(--orange)">BETAALDE TRANSFERS — Alleen als het écht moet</div>
+      <div class="twhat">Elke extra transfer kost €1M meer dan de vorige</div>
+      <div class="twhy">Transfer 4 = €1M, transfer 5 = €2M, transfer 6 = €3M... Het loopt snel op. Gebruik betaalde transfers alleen bij zware blessures van toprenners, of als je een absolute must-have mist voor een Monument. Een kopman-wissel voor LBL kan de €1M waard zijn als het je 50+ punten oplevert.</div>
+    </div>
+
+    <div style="background:var(--card2);border-radius:8px;padding:14px;margin-top:12px">
+      <h4 style="font-size:13px;margin-bottom:8px;color:var(--accent)">Koerskalender in 3 blokken</h4>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px">
+        <div style="background:var(--card);padding:10px;border-radius:6px;border-top:3px solid var(--green)">
+          <b style="color:var(--green)">Blok 1: Vlaams</b><br>
+          <span style="color:var(--muted)">28 feb – 5 apr</span><br>
+          Omloop → Ronde<br>
+          <b>Focus: kasseien + sprint</b>
+        </div>
+        <div style="background:var(--card);padding:10px;border-radius:6px;border-top:3px solid var(--orange)">
+          <b style="color:var(--orange)">Blok 2: Roubaix</b><br>
+          <span style="color:var(--muted)">12 apr</span><br>
+          Paris-Roubaix<br>
+          <b>Focus: kasseien + kracht</b>
+        </div>
+        <div style="background:var(--card);padding:10px;border-radius:6px;border-top:3px solid var(--purple)">
+          <b style="color:var(--purple)">Blok 3: Ardennen</b><br>
+          <span style="color:var(--muted)">15 apr – 1 mei</span><br>
+          Brabantse Pijl → Eschborn<br>
+          <b>Focus: heuvels + explosiviteit</b>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// RIDERS
+function renderRiders() {
+  const grid = document.getElementById('riderGrid');
+  const q = document.querySelector('.search-input').value.toLowerCase();
+  const sortV = document.querySelector('.sort-sel').value;
+
+  let f = RIDERS.filter(r => {
+    if (curFilter!=='all' && r.spec!==curFilter) return false;
+    if (q && !r.name.toLowerCase().includes(q) && !r.team.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if(sortV==='predicted') f.sort((a,b)=>b.predPts-a.predPts);
+  else if(sortV==='price-desc') f.sort((a,b)=>b.price-a.price);
+  else if(sortV==='price-asc') f.sort((a,b)=>a.price-b.price);
+  else if(sortV==='value') f.sort((a,b)=>(b.predPts/b.price)-(a.predPts/a.price));
+  else f.sort((a,b)=>a.name.localeCompare(b.name));
+
+  const tc={};
+  sel.forEach(id=>{const r=RIDERS.find(x=>x.id===id);if(r)tc[r.team]=(tc[r.team]||0)+1;});
+
+  grid.innerHTML = f.map(r => {
+    const isSel = sel.has(r.id);
+    const dis = !isSel && ((tc[r.team]||0)>=MAX_TEAM || getSpent()+r.price>BUDGET || sel.size>=MAX_R);
+    const sl = {cobbles:'Kasseien',puncheur:'Puncheur',sprinter:'Sprinter',climber:'Klimmer','all-rounder':'All-round'}[r.spec];
+    const formColor = r.form >= 80 ? 'var(--green)' : r.form >= 60 ? 'var(--orange)' : 'var(--red)';
+    const injBadge = r.injured ? `<span style="background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;margin-left:4px">GEBLESSEERD</span>` : '';
+    const formBadge = r.form !== undefined ? `<span style="color:${formColor};font-size:10px;margin-left:4px">vorm:${r.form}</span>` : '';
+    const progCount = r.program ? r.program.length : 0;
+    const progBadge = r.program && r.program.length === 0 ? `<span style="background:#dc2626;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;margin-left:4px">MIST VOORJAAR</span>` : (progCount > 0 ? `<span style="color:var(--muted);font-size:10px;margin-left:4px">${progCount} koersen</span>` : '');
+    return `<div class="rcard ${isSel?'selected':''} ${dis?'disabled':''}" onclick="toggle(${r.id})">
+      <div class="rcheck">✓</div>
+      <div class="rcard-top"><div><div class="rcard-name">${r.nat} ${r.name}${injBadge}</div><div class="rcard-team">${r.team}${formBadge}${progBadge}</div></div><div class="rcard-price">€${r.price}M</div></div>
+      <div class="rcard-tags"><span class="tag tag-${r.spec}">${sl}</span></div>
+      <div class="rcard-stats">
+        <span>Kassei:<span class="sv">${r.sc.cobbles}</span></span>
+        <span>Heuvel:<span class="sv">${r.sc.hilly}</span></span>
+        <span>Sprint:<span class="sv">${r.sc.sprint}</span></span>
+        <span>~<span class="sv" style="color:var(--accent)">${r.predPts}pt</span></span>
+      </div>
+      ${r.injured ? `<div style="font-size:10px;color:var(--red);margin-top:4px">${r.injured}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderTeamList() {
+  const el = document.getElementById('teamList');
+  if(!sel.size){el.innerHTML='<div class="empty-msg"><h3>Nog geen team</h3><p>Gebruik Optimaliseer of kies renners.</p></div>';return;}
+  const riders=[...sel].map(id=>RIDERS.find(r=>r.id===id)).sort((a,b)=>b.predPts-a.predPts);
+  el.innerHTML=riders.map((r,i)=>{
+    const injBadge = r.injured ? `<span style="color:var(--red);font-size:10px"> ⚠ ${typeof r.injured==='string'?r.injured:'geblesseerd'}</span>` : '';
+    const formColor = r.form >= 80 ? 'var(--green)' : r.form >= 60 ? 'var(--orange)' : 'var(--red)';
+    const formBadge = r.form !== undefined ? ` · <span style="color:${formColor}">vorm ${r.form}</span>` : '';
+    const progCount = r.program ? r.program.length : 0;
+    const progBadge = progCount === 0 && r.program ? ' · <span style="color:var(--red)">MIST VOORJAAR</span>' : ` · ${progCount} koersen`;
+    return `<div class="tl-row">
+    <div class="tl-left"><div class="tl-rank">${i+1}</div><div><div style="font-weight:600;font-size:13px">${r.nat} ${r.name}${injBadge}</div><div style="font-size:11px;color:var(--muted)">${r.team} · ${r.spec} · €${r.price}M · ~${r.predPts}pt${formBadge}${progBadge}</div></div></div>
+    <button class="tl-remove" onclick="toggle(${r.id})">✕</button>
+  </div>`}).join('');
+}
+
+// OPTIMIZER
+function runOptimizer() {
+  const btn = document.querySelector('.optimize-btn');
+  btn.disabled=true; btn.textContent='Berekenen...';
+
+  setTimeout(()=>{
+    const w = {balanced:{monument:1.5,worldtour:1,other:.7},monuments:{monument:2.2,worldtour:.7,other:.4},flemish:{monument:1.8,worldtour:1.2,other:.8},ardennes:{monument:1.6,worldtour:1.4,other:.5},value:{monument:1,worldtour:1,other:1}}[curStrat];
+
+    const scored = RIDERS.map(r => {
+      let sc=0;
+      RACES.forEach(race => {
+        const s = calcRaceScore(r, race);
+        const tw = w[race.type]||1;
+        const terrW = (curStrat==='flemish'&&(race.terrain==='cobbles'||race.terrain==='sprint'))?1.5:
+                      (curStrat==='ardennes'&&race.terrain==='hilly')?1.8:1;
+        sc += s.pts * tw * terrW;
+      });
+      return {...r, optSc:sc, val:sc/r.price};
+    }).sort((a,b)=>b.optSc-a.optSc);
+
+    const team=[]; let bud=BUDGET; const tc={};
+    // Phase 1: top picks
+    for(const r of scored.slice(0,10)){
+      if(team.length>=MAX_R)break;
+      if(r.price<=bud&&(tc[r.team]||0)<MAX_TEAM){team.push(r);bud-=r.price;tc[r.team]=(tc[r.team]||0)+1;}
+    }
+    // Phase 2: best value
+    const byVal=[...scored].sort((a,b)=>b.val-a.val);
+    for(const r of byVal){
+      if(team.length>=MAX_R)break;
+      if(team.find(t=>t.id===r.id))continue;
+      if(r.price<=bud&&(tc[r.team]||0)<MAX_TEAM){team.push(r);bud-=r.price;tc[r.team]=(tc[r.team]||0)+1;}
+    }
+
+    team.sort((a,b)=>b.predPts-a.predPts);
+    const totalCost=team.reduce((s,r)=>s+r.price,0);
+
+    // Calculate per-race lineup totals
+    let grandTotal = 0;
+    const raceBreakdown = RACES.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(race => {
+      const lu = getBestLineup(team.map(r=>r.id), race);
+      grandTotal += lu.totalPts;
+      return { race, ...lu };
+    });
+
+    const el = document.getElementById('optResult');
+    el.innerHTML = `
+    <div style="margin-top:20px;text-align:left">
+      <div class="summary-cards">
+        <div class="scard"><div class="slabel">Totaal geschatte punten</div><div class="sval" style="color:var(--accent)">${grandTotal}</div></div>
+        <div class="scard"><div class="slabel">Budget gebruikt</div><div class="sval" style="color:var(--green)">€${totalCost}M</div></div>
+        <div class="scard"><div class="slabel">Over</div><div class="sval">€${BUDGET-totalCost}M</div></div>
+        <div class="scard"><div class="slabel">Gem. per koers</div><div class="sval" style="color:var(--blue)">${Math.round(grandTotal/RACES.length)}</div></div>
+      </div>
+
+      <button class="optimize-btn" style="font-size:13px;padding:10px 24px;margin-bottom:16px" onclick="applyTeam([${team.map(r=>r.id)}])">Pas dit team toe →</button>
+
+      <div class="prognosis" style="margin-bottom:14px">
+        <h3>Je 20 renners</h3>
+        <table class="prog-table">
+          <thead><tr><th>#</th><th>Renner</th><th>Team</th><th>Type</th><th>€</th><th>~Pts</th><th>Waarde</th></tr></thead>
+          <tbody>${team.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.nat} ${r.name}</b></td><td style="color:var(--muted);font-size:11px">${r.team}</td><td><span class="tag tag-${r.spec}">${r.spec}</span></td><td>€${r.price}M</td><td class="prog-pts">${r.predPts}</td><td>${(r.predPts/r.price).toFixed(1)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+
+      <div class="prognosis">
+        <h3>Prognose per koers (met weer + kopman)</h3>
+        <table class="prog-table">
+          <thead><tr><th>Koers</th><th>Datum</th><th>Type</th><th>Weer</th><th>Kopman</th><th>Punten</th></tr></thead>
+          <tbody>${raceBreakdown.map(rb=>`<tr>
+            <td><b>${rb.race.name}</b></td>
+            <td style="color:var(--muted)">${new Date(rb.race.date).getDate()}/${new Date(rb.race.date).getMonth()+1}</td>
+            <td><span class="ttype ttype-${rb.race.type}" style="font-size:9px">${rb.race.type==='monument'?'MON':rb.race.type==='worldtour'?'WT':'PRO'}</span></td>
+            <td>${rb.race.weather.icon} ${rb.race.weather.temp}° ${rb.race.weather.rain>50?'🌧️':''} ${rb.race.weather.wind>20?'💨':''}</td>
+            <td style="color:var(--accent);font-weight:600">${rb.captain?rb.captain.name.split(' ').pop():'-'}</td>
+            <td class="prog-pts">${rb.totalPts}</td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr><td colspan="5" style="text-align:right;font-weight:700">TOTAAL</td><td class="prog-pts" style="font-size:16px">${grandTotal}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>`;
+
+    btn.disabled=false; btn.textContent='Bereken optimaal team';
+  }, 400);
+}
+
+function applyTeam(ids){sel=new Set(ids);updateBudget();renderDashboard();document.querySelectorAll('.tab')[0].click();}
+
+// HELPERS
+function toggle(id){
+  if(sel.has(id)){sel.delete(id)}
+  else{
+    if(sel.size>=MAX_R)return;
+    const r=RIDERS.find(x=>x.id===id);
+    if(getSpent()+r.price>BUDGET)return;
+    const tc=[...sel].filter(sid=>RIDERS.find(x=>x.id===sid).team===r.team).length;
+    if(tc>=MAX_TEAM)return;
+    sel.add(id);
+  }
+  updateBudget();
+  if(document.getElementById('panel-riders').classList.contains('active'))renderRiders();
+  if(document.getElementById('panel-team').classList.contains('active'))renderTeamList();
+  if(document.getElementById('panel-dashboard').classList.contains('active'))renderDashboard();
+}
+
+function getSpent(){return[...sel].reduce((s,id)=>s+RIDERS.find(r=>r.id===id).price,0)}
+
+function updateBudget(){
+  const sp=getSpent(),rem=BUDGET-sp,pct=(sp/BUDGET)*100;
+  document.getElementById('budgetDisp').textContent=`€${rem}M / €${BUDGET}M`;
+  document.getElementById('spent').textContent=`€${sp}M`;
+  document.getElementById('rcnt').textContent=`${sel.size}/20`;
+  document.getElementById('tcnt').textContent=`(${sel.size})`;
+  let tp=0;
+  if(sel.size>0){RACES.forEach(race=>{const lu=getBestLineup([...sel],race);tp+=lu.totalPts;});}
+  document.getElementById('tpts').textContent=tp;
+  const f=document.getElementById('bfill');
+  f.style.width=pct+'%';
+  f.style.background=pct>95?'var(--red)':pct>80?'var(--orange)':'var(--green)';
+}
+
+function setF(b){document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');curFilter=b.dataset.f;renderRiders();}
+function setSt(b){document.querySelectorAll('.strat-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');curStrat=b.dataset.s;}
+
+// Init
+renderDashboard();
+</script>
+</body>
+</html>
